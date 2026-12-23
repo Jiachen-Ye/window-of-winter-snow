@@ -782,6 +782,261 @@
   </div>
 
   <script>
+  /* i18n: browser-language switch. zh* keeps the original Chinese UI untouched;
+     any other language gets the English UI via exact-match translation. */
+  (function () {
+    'use strict';
+    var lang = (navigator.language || '').toLowerCase();
+    if (lang.indexOf('zh') === 0) return;
+    document.documentElement.lang = 'en';
+    document.title = 'Window of Winter Snow';
+    /* ICP filing footer is only shown to Chinese-language visitors. */
+    var icpStyle = document.createElement('style');
+    icpStyle.textContent = 'a[href*="beian.miit.gov.cn"]{display:none!important}';
+    document.head.appendChild(icpStyle);
+
+    var D = {
+      '窗雪冬序': 'Window of Winter Snow',
+      '窗雪冬序暂时无法打开': 'Window of Winter Snow could not open',
+      '点烛火 · 拨发条 · 拖动雪球 · 点夜空放烟花': 'Light the candles · Wind the key · Drag the globe · Tap the sky for fireworks',
+      '功能': 'Features',
+      '八音盒': 'Music box',
+      '播放八音盒': 'Play the music box',
+      '暂停八音盒': 'Pause the music box',
+      '全屏观赏': 'View fullscreen',
+      '退出全屏': 'Exit fullscreen',
+      '设置 · 氛围工坊': 'Settings · Ambience Atelier',
+      '设置': 'Settings',
+      '主控制': 'Main controls',
+      '回窗前': 'To the window',
+      '出球': 'Leave the globe',
+      '霜窗': 'Frosted pane',
+      '撤销上一笔或覆霜': 'Undo the last stroke or re-frost',
+      '撤销': 'Undo',
+      '让玻璃重新覆霜，可撤销': 'Frost the glass over again (undoable)',
+      '覆霜': 'Re-frost',
+      '放烟花照亮霜字': 'Light the frost writing with fireworks',
+      '烟花': 'Fireworks',
+      '放烟花': 'Fireworks',
+      '入球': 'Enter the globe',
+      '翻一场雪': 'Shake up a snowfall',
+      '翻雪': 'Snowfall',
+      '汇聚成树': 'Gather into the tree',
+      '汇聚': 'Gather',
+      '定格留念': 'Keep this moment',
+      '留念': 'Keepsake',
+      '窗前物件': 'Objects by the window',
+      '高烛 · 亮': 'Tall candle · lit',
+      '高烛 · 灭': 'Tall candle · out',
+      '矮烛 · 亮': 'Short candle · lit',
+      '矮烛 · 灭': 'Short candle · out',
+      '上弦': 'Wind up',
+      '左右方向键旋转雪球': 'Use the arrow keys to turn the globe',
+      '靠近雪球': 'Move closer',
+      '拉远雪球': 'Pull back',
+      '冬夜画廊': 'Winter gallery',
+      '上一张': 'Previous',
+      '下一张': 'Next',
+      '跳过序幕': 'Skip the prologue',
+      '氛围工坊': 'Ambience Atelier',
+      '播放序幕': 'Play the prologue',
+      '播放': 'Play',
+      '氛围主题': 'Ambience themes',
+      '鎏金祖母绿': 'Gilded Emerald',
+      '冰川极光': 'Glacier Aurora',
+      '玫瑰香槟': 'Rose Champagne',
+      '午夜星蓝': 'Midnight Star-Blue',
+      '八音盒曲目': 'Music-box tunes',
+      '随主题': 'With the theme',
+      '随主题 · 祝你圣诞快乐': 'With the theme · We Wish You a Merry Christmas',
+      '平安夜': 'Silent Night',
+      '糖梅仙子': 'Dance of the Sugar Plum Fairy',
+      '祝你圣诞快乐': 'We Wish You a Merry Christmas',
+      '绿袖子': 'Greensleeves',
+      '自然覆霜': 'Natural re-frosting',
+      '开启后，笔迹会在约一分半内隐去。关闭可重新显现。': 'When on, your writing fades within about ninety seconds. Turn it off to bring the strokes back.',
+      '精选色调': 'Chosen hues',
+      '树色': 'Tree colour',
+      '深林': 'Deep forest',
+      '香槟': 'Champagne',
+      '丝绒红': 'Velvet red',
+      '霜白': 'Frost white',
+      '夜蓝': 'Night blue',
+      '自定义树色': 'Custom tree colour',
+      '极光': 'Aurora',
+      '祖母绿光': 'Emerald light',
+      '冰川光': 'Glacier light',
+      '玫瑰光': 'Rose light',
+      '星蓝光': 'Star-blue light',
+      '暖金光': 'Warm gold light',
+      '自定义极光色': 'Custom aurora colour',
+      '光影韵律': 'Light & motion',
+      '星光辉度': 'Starlight glow',
+      '环绕流速': 'Orbit speed',
+      '飘雪密度': 'Snowfall density',
+      '私藏定制': 'Your own touches',
+      '添置挂件': 'Add an ornament',
+      '挂上照片': 'Hang a photo',
+      '重置视角': 'Reset the view',
+      '恢复初始': 'Restore the original',
+      '星愿祝词（三击树顶之星弹出，留空恢复默认）': 'Star wish (triple-tap the treetop star to reveal it; leave blank for the default)',
+      '愿你在窗前的雪夜里，': 'On this snowy night by the window,',
+      '遇见所有温柔与奇迹': 'may you meet every tenderness and wonder',
+      '愿你在窗前的雪夜里，\n遇见所有温柔与奇迹': 'On this snowy night by the window,\nmay you meet every tenderness and wonder',
+      '入球后，轻点彩球、礼盒或照片即可微调。连点树顶之星三次，唤醒冬夜祝词。': 'Inside the globe, tap a bauble, gift box or photo to adjust it. Tap the treetop star three times to wake the winter wish.',
+      '元素编辑': 'Edit element',
+      '元素': 'Element',
+      '关闭': 'Close',
+      '香槟金': 'Champagne gold',
+      '祖母绿': 'Emerald',
+      '冰晶蓝': 'Ice-crystal blue',
+      '玫瑰': 'Rose',
+      '星雾': 'Star mist',
+      '象牙': 'Ivory',
+      '自定义颜色': 'Custom colour',
+      '缩放比例': 'Scale',
+      '移除此元素': 'Remove this element',
+      '拍立得寄语': 'Polaroid caption',
+      '写下一句冬日寄语': 'Write a winter caption',
+      '保存': 'Save',
+      '移除': 'Remove',
+      '明信片预览': 'Postcard preview',
+      '冬夜明信片预览': 'Winter-night postcard preview',
+      '写一句冬日题字（选填）': 'Add a winter inscription (optional)',
+      '保存明信片': 'Save postcard',
+      '正在点亮窗台': 'Lighting the windowsill',
+      '网络未能载入三维引擎，或当前浏览器不支持 WebGL。': 'The 3D engine could not load over the network, or this browser does not support WebGL.',
+      '重新加载': 'Reload',
+      '可在本页同目录放置 three.min.js（r128）后离线运行。': 'You can place three.min.js (r128) beside this page to run it offline.',
+      '正在准备冬夜窗景': 'Preparing the winter window',
+      '正在连接冬夜窗景': 'Connecting to the winter window',
+      '网络未能载入三维引擎。请检查连接，或将 three.min.js 放在同目录。': 'The 3D engine could not load. Please check your connection, or place three.min.js beside this page.',
+      '当前浏览器不支持 WebGL，无法呈现冬夜窗景。': 'This browser does not support WebGL, so the winter window cannot be shown.',
+      '窗前烛光将亮': 'The candlelight is about to glow',
+      '三维场景初始化失败。可放置同目录 three.min.js（r128）后重试。': 'The 3D scene failed to start. Place three.min.js (r128) beside this page and try again.',
+      '所有引擎来源均已超时。请重新加载，或在同目录放置 three.min.js。': 'Every engine source timed out. Please reload, or place three.min.js beside this page.',
+      '水晶棱镜': 'Crystal prism',
+      '琉璃彩球': 'Glass bauble',
+      '丝绒礼盒': 'Velvet gift box',
+      '拍立得': 'Polaroid',
+      '雪山列车': 'Train through snowy peaks',
+      '冬青与知更鸟': 'Holly and the robin',
+      '掌心雪国': 'A snow kingdom in the palm',
+      '霜窗橘香': 'Orange scent by the frosted pane',
+      '星下驯鹿': 'Reindeer under the stars',
+      '暮雪街灯': 'Streetlamp in evening snow',
+      '丝绒礼结': 'A velvet bow',
+      '峡湾极光': 'Aurora over the fjord',
+      '冬日记忆': 'A winter memory',
+      '冬日瞬间': 'A winter moment',
+      '漫天飞雪 · 拖拽环绕': 'Snow everywhere · Drag to look around',
+      '拖拽环绕 · 轻点挂件或夜空': 'Drag to look around · Tap an ornament or the sky',
+      '写下寄语': 'Write a caption',
+      '已移除此元素': 'Element removed',
+      '已移除此照片': 'Photo removed',
+      '寄语已写上': 'Caption written',
+      '已恢复随主题选曲': 'Back to theme-chosen tunes',
+      '已添置一枚挂件': 'An ornament has been added',
+      '照片已挂上': 'Your photo is hanging on the tree',
+      '已恢复初始布置': 'The original arrangement is restored',
+      '冬夜霜笺': 'A Frosted Note',
+      '雪境深处': 'Deep in the Snow Globe',
+      '窗前烛火暖，雪落岁末安': 'Candlelight warms the window; snow settles the year in peace',
+      '指尖融霜处，谨祝冬安': 'Where fingertips melt the frost, wishing you a peaceful winter',
+      '雪落长明夜，万事皆胜意': 'Snow falls through the long bright night; may all go as you wish',
+      '明信片已保存': 'Postcard saved',
+      '拖动扬雪 · 轻点雪球拉远': 'Drag to stir the snow · Tap the globe to pull back',
+      '在霜上写字 · 放烟花照亮笔迹': 'Write on the frost · Fireworks will light your strokes',
+      '轻点或旋转发条上弦': 'Tap or turn the key to wind it',
+      '吹熄高烛': 'Blow out the tall candle',
+      '点亮高烛': 'Light the tall candle',
+      '吹熄矮烛': 'Blow out the short candle',
+      '点亮矮烛': 'Light the short candle',
+      '轻点拉远': 'Tap to pull back',
+      '轻点靠近': 'Tap to move closer',
+      '轻点拉远 · 拖动扬雪': 'Tap to pull back · Drag to stir the snow',
+      '轻点靠近 · 拖动扬雪': 'Tap to move closer · Drag to stir the snow',
+      '星光感应': 'Starlight senses you',
+      '轻点放烟花': 'Tap for fireworks',
+      '音符随乐转动中 · 拧弦可计时': 'The notes are turning with the music · Wind the key to time it',
+      '画廊空了，可在工坊挂上照片': 'The gallery is empty; hang a photo from the atelier',
+      '序幕进行中': 'The prologue is playing',
+      '已覆霜 · 可撤销': 'Re-frosted · Undoable',
+      '画面已暂停，回到页面后将恢复': 'The scene is paused and will resume when you return',
+      '窗景已恢复': 'The window scene is back',
+      '请重新加载以恢复画面': 'Please reload to restore the scene',
+      '请按 Esc 退出全屏': 'Press Esc to exit fullscreen',
+      '浏览器未允许全屏，请在支持全屏的独立浏览器中打开': 'Fullscreen was not allowed; please open this in a standalone browser that supports it'
+    };
+
+    function tr(s) {
+      if (typeof s !== 'string' || !/[\u4e00-\u9fff]/.test(s)) return s;
+      var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      var core = m[2];
+      if (Object.prototype.hasOwnProperty.call(D, core)) return m[1] + D[core] + m[3];
+      var out = core
+        .replace(/^随主题 · (.+)$/, function (_, n) { return 'With the theme · ' + (D[n] || n); })
+        .replace(/^已固定 · (.+)$/, function (_, n) { return 'Pinned · ' + (D[n] || n); })
+        .replace(/^八音盒换筒：《(.+)》$/, function (_, n) { return 'Music box, new cylinder: “' + (D[n] || n) + '”'; })
+        .replace(/^已固定：《(.+)》$/, function (_, n) { return 'Pinned: “' + (D[n] || n) + '”'; })
+        .replace(/^已随主题：《(.+)》· 点音符播放$/, function (_, n) { return 'Following the theme: “' + (D[n] || n) + '” · Tap the note to play'; })
+        .replace(/^已选曲：《(.+)》· 点音符播放$/, function (_, n) { return 'Chosen: “' + (D[n] || n) + '” · Tap the note to play'; })
+        .replace(/^发条余量约 (\d+) 秒$/, 'About $1s of spring left')
+        .replace(/^冬夜画廊 · (\d+) \/ (\d+)$/, 'Winter gallery · $1 / $2')
+        .replace(/^星光感应 · (\d+) \/ 3$/, 'Starlight senses you · $1 / 3')
+        .replace(/ · (鎏金祖母绿|冰川极光|玫瑰香槟|午夜星蓝)$/, function (_, n) { return ' · ' + D[n]; });
+      return m[1] + out + m[3];
+    }
+
+    /* Canvas-drawn text (postcard, polaroid captions): translate known strings only. */
+    if (window.CanvasRenderingContext2D) {
+      ['fillText', 'strokeText'].forEach(function (fn) {
+        var orig = CanvasRenderingContext2D.prototype[fn];
+        CanvasRenderingContext2D.prototype[fn] = function (text) {
+          var args = Array.prototype.slice.call(arguments);
+          args[0] = tr(String(text));
+          return orig.apply(this, args);
+        };
+      });
+    }
+
+    var ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
+    function trNode(node) {
+      if (node.nodeType === 3) {
+        var v = tr(node.nodeValue);
+        if (v !== node.nodeValue) node.nodeValue = v;
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      var tag = node.tagName;
+      if (tag === 'SCRIPT' || tag === 'STYLE') return;
+      ATTRS.forEach(function (a) {
+        if (node.hasAttribute && node.hasAttribute(a)) {
+          var cur = node.getAttribute(a), next = tr(cur);
+          if (next !== cur) node.setAttribute(a, next);
+        }
+      });
+      for (var i = 0; i < node.childNodes.length; i++) trNode(node.childNodes[i]);
+    }
+    trNode(document.body);
+
+    var style = document.createElement('style');
+    style.textContent = '.brand h1{letter-spacing:.05em;font-size:clamp(1.05rem,.95rem + .5vw,1.3rem)}';
+    document.head.appendChild(style);
+
+    new MutationObserver(function (records) {
+      records.forEach(function (r) {
+        if (r.type === 'characterData') trNode(r.target);
+        else if (r.type === 'attributes') trNode(r.target);
+        else r.addedNodes.forEach(trNode);
+      });
+    }).observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ATTRS
+    });
+  })();
+  </script>
+  <script>
   (function () {
     'use strict';
 
