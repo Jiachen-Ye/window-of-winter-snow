@@ -1130,7 +1130,7 @@
       setProgress(creep);
     }, 320);
 
-    loadOne('./three.min.js', 600).catch(function () { return null; }).then(function () {
+    loadOne('./three.min.js', 10000).catch(function () { return null; }).then(function () {
       if (window.THREE && window.THREE.WebGLRenderer) return 'local';
       setProgress(28, '正在连接冬夜窗景');
       return raceLoad([
@@ -1139,7 +1139,7 @@
         'https://npm.elemecdn.com/three@0.128.0/build/three.min.js',
         'https://fastly.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
         'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
-      ], 3500);
+      ], 15000);
     }).then(function () {
       clearInterval(creepTimer);
       if (!window.THREE || !window.THREE.WebGLRenderer) {
