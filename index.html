@@ -556,6 +556,85 @@
     @media (forced-colors: active) {
       .music-pill { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
     }
+
+    #btn-lang {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    @media (max-width: 430px) {
+      .capsules { gap: 6px; }
+      .brand { max-width: min(280px, calc(100vw - 196px - var(--safe-l) - var(--safe-r))); }
+    }
+
+    html[lang="en"] .brand h1 { letter-spacing: 0.04em; font-size: clamp(1.02rem, 0.9rem + 0.5vw, 1.32rem); }
+    html[lang="en"] .boot-title { letter-spacing: 0.06em; font-size: clamp(1.35rem, 1.05rem + 1.6vw, 2.05rem); }
+    html[lang="en"] #status-subtitle { letter-spacing: 0.015em; }
+    html[lang="en"] .dock button { letter-spacing: 0.02em; padding-inline: clamp(7px, 2vw, 12px); }
+    html[lang="en"] body[data-view="frost"] .dock button { padding-inline: clamp(5px, 1.8vw, 10px); font-size: 0.72rem; }
+    html[lang="en"] #wish-title { font-size: clamp(1.05rem, 4.4vw, 1.68rem); letter-spacing: 0.03em; line-height: 1.55; }
+    html[lang="en"] .wish-line { white-space: normal; text-wrap: balance; }
+    html[lang="en"] .theme-card { letter-spacing: 0.01em; font-size: 0.72rem; }
+    @media (max-width: 390px) {
+      html[lang="en"] .dock button { padding-inline: 6px; gap: 4px; font-size: 0.71rem; }
+    }
+
+    .icp-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 6px;
+      z-index: 15;
+      text-align: center;
+      font-size: 0.625rem;
+      line-height: 1.4;
+      letter-spacing: 0.06em;
+      color: rgba(245, 242, 235, 0.42);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.82), 0 0 8px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+    .icp-footer a {
+      color: inherit;
+      text-decoration: none;
+      pointer-events: auto;
+      padding: 4px 8px;
+      border-radius: 999px;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    @media (hover: hover) {
+      .icp-footer a:hover { color: rgba(245, 242, 235, 0.72); text-decoration: underline; text-underline-offset: 2px; }
+    }
+    .icp-footer a:focus-visible { color: rgba(245, 242, 235, 0.85); }
+    html[data-region="overseas"] .icp-footer { display: none !important; }
+    body.opening .icp-footer,
+    body.in-iris .icp-footer,
+    body.is-reveal .icp-footer,
+    body[data-overlay="cinema"] .icp-footer,
+    body:not([data-overlay="none"]) .icp-footer {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    body.show-icp .dock {
+      bottom: max(30px, calc(var(--safe-b) + 18px));
+    }
+    body.show-icp #window-keys {
+      bottom: calc(100px + var(--safe-b));
+    }
+    @media (max-width: 720px) {
+      body.show-icp .icp-footer {
+        bottom: max(5px, calc(var(--safe-b) - 14px));
+      }
+    }
+    @media (max-height: 490px) {
+      body.show-icp .dock {
+        bottom: max(22px, calc(var(--safe-b) + 16px));
+      }
+      body.show-icp .icp-footer {
+        bottom: max(2px, calc(var(--safe-b) * 0.35));
+      }
+    }
   </style>
 </head>
 <body class="opening" data-view="window" data-overlay="none">
@@ -566,6 +645,7 @@
     <p id="status-subtitle" aria-live="polite">点烛火 · 拨发条 · 拖动雪球 · 点夜空放烟花</p>
   </header>
   <div class="capsules hud" role="group" aria-label="功能">
+    <button type="button" id="btn-lang" class="icon-btn glass" aria-label="Switch to English" title="Switch to English">EN</button>
     <button type="button" id="btn-music" class="icon-btn glass" aria-pressed="false" aria-label="八音盒">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
     </button>
@@ -794,24 +874,17 @@
   </div>
 
   <script>
-  /* i18n: browser-language switch. zh* keeps the original Chinese UI untouched;
-     any other language gets the English UI via exact-match translation. */
+  /* i18n: bidirectional zh/en switch. Priority: ?lang= -> saved preference -> navigator.languages[0] / navigator.language.
+     ICP filing visibility is controlled strictly by network origin region (Aliyun ECS vs GitHub Pages), never by language. */
   (function () {
     'use strict';
-    var lang = (navigator.language || '').toLowerCase();
-    if (lang.indexOf('zh') === 0) return;
-    document.documentElement.lang = 'en';
-    document.title = 'Window of Winter Snow';
-    /* ICP filing footer is only shown to Chinese-language visitors. */
-    var icpStyle = document.createElement('style');
-    icpStyle.textContent = 'a[href*="beian.miit.gov.cn"]{display:none!important}';
-    document.head.appendChild(icpStyle);
-
+    var LANG_KEY = 'winter_nocturne_lang_v1';
     var D = {
       '窗雪冬序': 'Window of Winter Snow',
       '窗雪冬序暂时无法打开': 'Window of Winter Snow could not open',
-      '点烛火 · 拨发条 · 拖动雪球 · 点夜空放烟花': 'Light the candles · Wind the key · Drag the globe · Tap the sky for fireworks',
+      '点烛火 · 拨发条 · 拖动雪球 · 点夜空放烟花': 'Light candles · Wind the key · Drag the globe · Tap sky for fireworks',
       '功能': 'Features',
+      '网站备案信息': 'ICP Filing Info',
       '八音盒': 'Music box',
       '播放八音盒': 'Play the music box',
       '暂停八音盒': 'Pause the music box',
@@ -820,9 +893,9 @@
       '设置 · 氛围工坊': 'Settings · Ambience Atelier',
       '设置': 'Settings',
       '主控制': 'Main controls',
-      '回窗前': 'To the window',
-      '出球': 'Leave the globe',
-      '霜窗': 'Frosted pane',
+      '回窗前': 'Window',
+      '出球': 'Exit',
+      '霜窗': 'Frost',
       '撤销上一笔或覆霜': 'Undo the last stroke or re-frost',
       '撤销': 'Undo',
       '让玻璃重新覆霜，可撤销': 'Frost the glass over again (undoable)',
@@ -830,13 +903,13 @@
       '放烟花照亮霜字': 'Light the frost writing with fireworks',
       '烟花': 'Fireworks',
       '放烟花': 'Fireworks',
-      '入球': 'Enter the globe',
-      '翻一场雪': 'Shake up a snowfall',
-      '翻雪': 'Snowfall',
-      '汇聚成树': 'Gather into the tree',
+      '入球': 'Step In',
+      '翻一场雪': 'Shake Snow',
+      '翻雪': 'Snow',
+      '汇聚成树': 'Gather Tree',
       '汇聚': 'Gather',
-      '定格留念': 'Keep this moment',
-      '留念': 'Keepsake',
+      '定格留念': 'Keepsake',
+      '留念': 'Card',
       '窗前物件': 'Objects by the window',
       '高烛 · 亮': 'Tall candle · lit',
       '高烛 · 灭': 'Tall candle · out',
@@ -849,9 +922,9 @@
       '冬夜画廊': 'Winter gallery',
       '上一张': 'Previous',
       '下一张': 'Next',
-      '跳过序幕': 'Skip the prologue',
+      '跳过序幕': 'Skip prologue',
       '氛围工坊': 'Ambience Atelier',
-      '播放序幕': 'Play the prologue',
+      '播放序幕': 'Play prologue',
       '播放': 'Play',
       '氛围主题': 'Ambience themes',
       '鎏金祖母绿': 'Gilded Emerald',
@@ -887,11 +960,11 @@
       '环绕流速': 'Orbit speed',
       '飘雪密度': 'Snowfall density',
       '私藏定制': 'Your own touches',
-      '添置挂件': 'Add an ornament',
+      '添置挂件': 'Add ornament',
       '挂上照片': 'Hang a photo',
-      '重置视角': 'Reset the view',
-      '恢复初始': 'Restore the original',
-      '星愿祝词（三击树顶之星弹出，留空恢复默认）': 'Star wish (triple-tap the treetop star to reveal it; leave blank for the default)',
+      '重置视角': 'Reset view',
+      '恢复初始': 'Restore default',
+      '星愿祝词（三击树顶之星弹出，留空恢复默认）': 'Star wish (triple-tap the treetop star to reveal it; leave blank for default)',
       '愿你在窗前的雪夜里，': 'On this snowy night by the window,',
       '遇见所有温柔与奇迹': 'may you meet every tenderness and wonder',
       '愿你在窗前的雪夜里，\n遇见所有温柔与奇迹': 'On this snowy night by the window,\nmay you meet every tenderness and wonder',
@@ -953,9 +1026,9 @@
       '已恢复初始布置': 'The original arrangement is restored',
       '冬夜霜笺': 'A Frosted Note',
       '雪境深处': 'Deep in the Snow Globe',
-      '窗前烛火暖，雪落岁末安': 'Candlelight warms the window; snow settles the year in peace',
-      '指尖融霜处，谨祝冬安': 'Where fingertips melt the frost, wishing you a peaceful winter',
-      '雪落长明夜，万事皆胜意': 'Snow falls through the long bright night; may all go as you wish',
+      '窗前烛火暖，雪落岁末安': 'Candlelight at the window; snow settles in peace',
+      '指尖融霜处，谨祝冬安': 'Where fingertips melt the frost, wishing you peace',
+      '雪落长明夜，万事皆胜意': 'Through the long snowy night, may all be bright',
       '明信片已保存': 'Postcard saved',
       '拖动扬雪 · 轻点雪球拉远': 'Drag to stir the snow · Tap the globe to pull back',
       '在霜上写字 · 放烟花照亮笔迹': 'Write on the frost · Fireworks will light your strokes',
@@ -981,7 +1054,29 @@
       '浏览器未允许全屏，请在支持全屏的独立浏览器中打开': 'Fullscreen was not allowed; please open this in a standalone browser that supports it'
     };
 
+    function detectInitialLang() {
+      try {
+        var q = new URLSearchParams(location.search).get('lang');
+        if (q) {
+          var ql = q.toLowerCase();
+          if (ql.indexOf('en') === 0) return 'en';
+          if (ql.indexOf('zh') === 0) return 'zh';
+        }
+      } catch (e) {}
+      try {
+        var saved = localStorage.getItem(LANG_KEY);
+        if (saved === 'en' || saved === 'zh') return saved;
+      } catch (e) {}
+      var primary = (navigator.languages && navigator.languages.length
+        ? navigator.languages[0]
+        : (navigator.language || navigator.userLanguage || '')).toLowerCase();
+      return primary.indexOf('zh') === 0 ? 'zh' : 'en';
+    }
+
+    var currentLang = detectInitialLang();
+
     function tr(s) {
+      if (currentLang !== 'en') return s;
       if (typeof s !== 'string' || !/[\u4e00-\u9fff]/.test(s)) return s;
       var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
       var core = m[2];
@@ -1000,57 +1095,153 @@
       return m[1] + out + m[3];
     }
 
-    /* Canvas-drawn text (postcard, polaroid captions): translate known strings only. */
-    if (window.CanvasRenderingContext2D) {
-      ['fillText', 'strokeText'].forEach(function (fn) {
-        var orig = CanvasRenderingContext2D.prototype[fn];
-        CanvasRenderingContext2D.prototype[fn] = function (text) {
-          var args = Array.prototype.slice.call(arguments);
-          args[0] = tr(String(text));
-          return orig.apply(this, args);
-        };
-      });
-    }
-
     var ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
-    function trNode(node) {
-      if (node.nodeType === 3) {
-        var v = tr(node.nodeValue);
-        if (v !== node.nodeValue) node.nodeValue = v;
-        return;
-      }
-      if (node.nodeType !== 1) return;
-      var tag = node.tagName;
-      if (tag === 'SCRIPT' || tag === 'STYLE') return;
-      ATTRS.forEach(function (a) {
-        if (node.hasAttribute && node.hasAttribute(a)) {
-          var cur = node.getAttribute(a), next = tr(cur);
-          if (next !== cur) node.setAttribute(a, next);
-        }
-      });
-      for (var i = 0; i < node.childNodes.length; i++) trNode(node.childNodes[i]);
-    }
-    trNode(document.body);
-
-    var style = document.createElement('style');
-    style.textContent = '.brand h1{letter-spacing:.05em;font-size:clamp(1.05rem,.95rem + .5vw,1.3rem)}';
-    document.head.appendChild(style);
-
-    new MutationObserver(function (records) {
-      records.forEach(function (r) {
-        if (r.type === 'characterData') trNode(r.target);
-        else if (r.type === 'attributes') trNode(r.target);
-        else r.addedNodes.forEach(trNode);
-      });
-    }).observe(document.body, {
+    var OBS_OPTS = {
       childList: true, subtree: true, characterData: true,
       attributes: true, attributeFilter: ATTRS
+    };
+    var origText = new WeakMap();
+    var origAttrs = new WeakMap();
+    var observer = null;
+    var isObserving = false;
+
+    function withApplying(fn) {
+      var was = isObserving;
+      if (observer && was) { observer.disconnect(); isObserving = false; }
+      try { fn(); } finally {
+        if (observer && was) { observer.observe(document.body, OBS_OPTS); isObserving = true; }
+      }
+    }
+
+    function isSkippedEl(el) {
+      if (!el || el.nodeType !== 1) return false;
+      var tag = el.tagName;
+      return tag === 'SCRIPT' || tag === 'STYLE' || el.id === 'btn-lang';
+    }
+
+    function isInsideIcpLink(node) {
+      var el = node.nodeType === 1 ? node : node.parentElement;
+      return !!(el && el.closest && el.closest('#icp-footer a'));
+    }
+
+    function syncAttrs(el, fromMutation) {
+      if (!el.hasAttribute || isSkippedEl(el)) return;
+      var map = origAttrs.get(el);
+      ATTRS.forEach(function (a) {
+        if (!el.hasAttribute(a)) return;
+        var cur = el.getAttribute(a);
+        if (!map) { map = {}; origAttrs.set(el, map); }
+        if (fromMutation || !Object.prototype.hasOwnProperty.call(map, a)) {
+          map[a] = cur;
+        }
+        var base = map[a];
+        var next = currentLang === 'en' ? tr(base) : base;
+        if (next !== cur) el.setAttribute(a, next);
+      });
+    }
+
+    function syncNode(node, fromMutation) {
+      if (!node) return;
+      if (node.nodeType === 3) {
+        if (isInsideIcpLink(node)) return;
+        var cur = node.nodeValue;
+        if (fromMutation || !origText.has(node)) {
+          origText.set(node, cur);
+        }
+        var base = origText.get(node);
+        var next = currentLang === 'en' ? tr(base) : base;
+        if (next !== cur) node.nodeValue = next;
+        return;
+      }
+      if (node.nodeType !== 1 || isSkippedEl(node)) return;
+      syncAttrs(node, fromMutation);
+      for (var i = 0; i < node.childNodes.length; i++) syncNode(node.childNodes[i], fromMutation);
+    }
+
+    function updateInputLimits() {
+      var en = currentLang === 'en';
+      var pol = document.getElementById('modal-polaroid-caption');
+      var note = document.getElementById('postcard-note');
+      var wish = document.getElementById('input-wish-text');
+      if (pol) pol.maxLength = en ? 36 : 18;
+      if (note) note.maxLength = en ? 64 : 24;
+      if (wish) wish.maxLength = en ? 100 : 44;
+    }
+
+    function updateLangButton() {
+      var btn = document.getElementById('btn-lang');
+      if (!btn) return;
+      var en = currentLang === 'en';
+      btn.textContent = en ? '中' : 'EN';
+      var tip = en ? '切换为中文' : 'Switch to English';
+      btn.setAttribute('aria-label', tip);
+      btn.setAttribute('title', tip);
+    }
+
+    function applyLang(nextLang, persist) {
+      currentLang = nextLang === 'en' ? 'en' : 'zh';
+      if (persist) {
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
+      }
+      document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
+      document.title = currentLang === 'en' ? 'Window of Winter Snow' : '窗雪冬序';
+      withApplying(function () {
+        syncNode(document.body, false);
+        updateInputLimits();
+        updateLangButton();
+      });
+      try {
+        window.dispatchEvent(new CustomEvent('app:langchange', { detail: { lang: currentLang } }));
+      } catch (e) {}
+    }
+
+    window.__i18n = {
+      getLang: function () { return currentLang; },
+      isEn: function () { return currentLang === 'en'; },
+      tr: tr,
+      setLang: function (next) { applyLang(next, true); }
+    };
+
+    var langBtn = document.getElementById('btn-lang');
+    if (langBtn) {
+      langBtn.addEventListener('click', function () {
+        applyLang(currentLang === 'en' ? 'zh' : 'en', true);
+      });
+    }
+
+    applyLang(currentLang, false);
+
+    observer = new MutationObserver(function (records) {
+      withApplying(function () {
+        records.forEach(function (r) {
+          if (r.type === 'characterData') syncNode(r.target, true);
+          else if (r.type === 'attributes') {
+            var el = r.target;
+            if (el && el.nodeType === 1 && !isSkippedEl(el)) {
+              var a = r.attributeName;
+              if (a && el.hasAttribute(a)) {
+                var map = origAttrs.get(el);
+                if (!map) { map = {}; origAttrs.set(el, map); }
+                var cur = el.getAttribute(a);
+                map[a] = cur;
+                var next = currentLang === 'en' ? tr(cur) : cur;
+                if (next !== cur) el.setAttribute(a, next);
+              }
+            }
+          } else {
+            r.addedNodes.forEach(function (n) { syncNode(n, true); });
+          }
+        });
+      });
     });
+    observer.observe(document.body, OBS_OPTS);
+    isObserving = true;
   })();
   </script>
   <script>
   (function () {
     'use strict';
+    var I18N = window.__i18n || { isEn: function () { return false; }, tr: function (s) { return s; } };
 
     var bootEl = document.getElementById('boot');
     var bootFill = document.getElementById('boot-fill');
@@ -2374,10 +2565,12 @@
           ctx.strokeRect(37.5, 29.5, 565, 565);
           ctx.strokeStyle = 'rgba(196,158,90,0.38)';
           ctx.strokeRect(44.5, 36.5, 551, 551);
+          var en = I18N.isEn();
+          var shownCaption = I18N.tr(caption || '冬日记忆').slice(0, en ? 36 : 18);
           ctx.fillStyle = '#3c342c';
-          ctx.font = '500 34px "Songti SC", "STSong", Georgia, serif';
+          ctx.font = en ? '500 28px Didot, "Bodoni 72", Georgia, serif' : '500 34px "Songti SC", "STSong", Georgia, serif';
           ctx.textAlign = 'center';
-          ctx.fillText((caption || '冬日记忆').slice(0, 18), 320, 662, 550);
+          ctx.fillText(shownCaption, 320, 662, 550);
           ctx.fillStyle = 'rgba(120,96,64,0.72)';
           ctx.font = '14px "Songti SC", Georgia, serif';
           ctx.fillText('DEC · 2026', 320, 708);
@@ -2425,6 +2618,7 @@
         var cph = Math.acos(2 * Math.random() - 1);
         mesh.userData = {
           kind: 'polaroid', label: '拍立得', imgDataUrl: imgDataUrl, caption: caption,
+          customCaption: false,
           frontMat: frontMat, baseScale: 1, t: t,
           treePos: new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r),
           chaosPos: new THREE.Vector3(cr * Math.sin(cph) * Math.cos(cth), cr * Math.cos(cph) * 0.5 + 1.6, cr * Math.sin(cph) * Math.sin(cth)),
@@ -3079,14 +3273,15 @@
       var wishInputEl = document.getElementById('input-wish-text');
       function applyWishText(raw) {
         var text = String(raw || '').replace(/\r/g, '').trim();
-        var lines = text ? text.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 2) : WISH_DEFAULT_LINES;
-        if (!lines.length) lines = WISH_DEFAULT_LINES;
+        var useDefault = !text;
+        var lines = useDefault ? WISH_DEFAULT_LINES : text.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 2);
+        if (!lines.length) { useDefault = true; lines = WISH_DEFAULT_LINES; }
         var holder = document.getElementById('wish-title');
         holder.textContent = '';
         lines.forEach(function (line) {
           var sp = document.createElement('span');
           sp.className = 'wish-line';
-          sp.textContent = line;
+          sp.textContent = useDefault ? I18N.tr(line) : line;
           holder.appendChild(sp);
         });
       }
@@ -3153,7 +3348,7 @@
         mesh.userData.focusOrigin = mesh.position.clone();
         activePolaroid = mesh;
         focusAmt = 0;
-        document.getElementById('modal-polaroid-caption').value = mesh.userData.caption || '';
+        document.getElementById('modal-polaroid-caption').value = I18N.tr(mesh.userData.caption || '');
         setOverlay('polaroid');
         document.getElementById('gallery-count').textContent = '冬夜画廊 · ' + (polaroidsList.indexOf(mesh) + 1) + ' / ' + polaroidsList.length;
         setStatus('写下寄语');
@@ -3200,8 +3395,10 @@
       }
       function refreshPolaroidCaption() {
         if (!activePolaroid) return;
-        var cap = document.getElementById('modal-polaroid-caption').value.trim() || '冬日记忆';
+        var raw = document.getElementById('modal-polaroid-caption').value.trim();
+        var cap = raw || (I18N.isEn() ? 'A winter memory' : '冬日记忆');
         activePolaroid.userData.caption = cap;
+        activePolaroid.userData.customCaption = !!raw;
         var front = activePolaroid.userData.frontMat;
         var card = activePolaroid;
         createPolaroidTexture(card.userData.imgDataUrl, cap, function (tex) {
@@ -3599,7 +3796,8 @@
           note: '窗前烛火暖，雪落岁末安',
           stampTop: 'NOËL · 2026',
           stampSub: 'WINDOW',
-          file: '窗雪冬序-窗前-2026.png'
+          file: '窗雪冬序-窗前-2026.png',
+          fileEn: 'Window-of-Winter-Snow-Window-2026.png'
         },
         frost: {
           title: '冬夜霜笺',
@@ -3607,7 +3805,8 @@
           note: '指尖融霜处，谨祝冬安',
           stampTop: 'NOËL · 2026',
           stampSub: 'FROST',
-          file: '窗雪冬序-霜笺-2026.png'
+          file: '窗雪冬序-霜笺-2026.png',
+          fileEn: 'Window-of-Winter-Snow-Frost-2026.png'
         },
         globe_inside: {
           title: '雪境深处',
@@ -3615,7 +3814,8 @@
           note: '雪落长明夜，万事皆胜意',
           stampTop: 'NOËL · 2026',
           stampSub: 'GLOBE',
-          file: '窗雪冬序-雪境-2026.png'
+          file: '窗雪冬序-雪境-2026.png',
+          fileEn: 'Window-of-Winter-Snow-Globe-2026.png'
         }
       };
       var POSTCARD_INK = {
@@ -3744,22 +3944,27 @@
         ctx.lineTo(footX + footW, footTop + 26);
         ctx.stroke();
 
+        var en = I18N.isEn();
         var textX = footX + 4;
         var maxTextW = footW - (portrait ? 170 : 186);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = pal.accent;
         ctx.font = '500 ' + (portrait ? 18 : 17) + 'px Didot, "Bodoni 72", Georgia, serif';
-        ctx.fillText(meta.kicker + ' · ' + THEMES[currentThemeKey].name, textX, footTop + (portrait ? 78 : 74), maxTextW);
+        ctx.fillText(meta.kicker + ' · ' + I18N.tr(THEMES[currentThemeKey].name), textX, footTop + (portrait ? 78 : 74), maxTextW);
 
         ctx.fillStyle = pal.ink;
-        ctx.font = '500 ' + (portrait ? 48 : 44) + 'px "Songti SC", "STSong", Georgia, serif';
-        ctx.fillText(meta.title, textX, footTop + (portrait ? 140 : 132), maxTextW);
+        ctx.font = en
+          ? ('500 ' + (portrait ? 40 : 38) + 'px Didot, "Bodoni 72", Georgia, serif')
+          : ('500 ' + (portrait ? 48 : 44) + 'px "Songti SC", "STSong", Georgia, serif');
+        ctx.fillText(I18N.tr(meta.title), textX, footTop + (portrait ? 140 : 132), maxTextW);
 
-        var finalNote = (noteText != null && noteText.trim()) ? noteText.trim() : meta.note;
+        var finalNote = (noteText != null && noteText.trim()) ? noteText.trim() : I18N.tr(meta.note);
         ctx.fillStyle = pal.sub;
-        ctx.font = '400 ' + (portrait ? 26 : 24) + 'px "Songti SC", "STSong", Georgia, serif';
-        ctx.fillText(finalNote.slice(0, 24), textX, footTop + (portrait ? 194 : 178), maxTextW);
+        ctx.font = en
+          ? ('400 ' + (portrait ? 22 : 20) + 'px Georgia, "Iowan Old Style", serif')
+          : ('400 ' + (portrait ? 26 : 24) + 'px "Songti SC", "STSong", Georgia, serif');
+        ctx.fillText(finalNote.slice(0, en ? 64 : 24), textX, footTop + (portrait ? 194 : 178), maxTextW);
 
         // 右侧节日圆形邮戳
         var r = portrait ? 60 : 58;
@@ -3807,10 +4012,10 @@
         var meta = POSTCARD_META[viewMode] || POSTCARD_META.window;
         postcardState.snap = snap;
         postcardState.mode = viewMode;
-        postcardState.filename = meta.file;
+        postcardState.filename = I18N.isEn() ? meta.fileEn : meta.file;
         var noteInput = document.getElementById('postcard-note');
         noteInput.value = '';
-        noteInput.placeholder = meta.note;
+        noteInput.placeholder = I18N.tr(meta.note);
         refreshPostcardPreview();
         setOverlay('postcard');
       }
@@ -3850,7 +4055,7 @@
           showToast('明信片已保存');
         }
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: '窗雪冬序' }).then(function () {
+          navigator.share({ files: [file], title: I18N.isEn() ? 'Window of Winter Snow' : '窗雪冬序' }).then(function () {
             showToast('明信片已保存');
           }).catch(function (err) {
             if (!err || err.name !== 'AbortError') downloadCard();
@@ -6572,6 +6777,31 @@
       applyStarGlow(0.85);
       finishRevealNow();
       updateViewUI();
+      window.addEventListener('app:langchange', function () {
+        polaroidsList.forEach(function (card) {
+          if (!card || !card.userData || card.userData.customCaption) return;
+          var front = card.userData.frontMat;
+          createPolaroidTexture(card.userData.imgDataUrl, card.userData.caption, function (tex) {
+            if (front.map && front.map !== tex) front.map.dispose();
+            front.map = tex;
+            front.emissiveMap = tex;
+            card.userData.texture = tex;
+            front.needsUpdate = true;
+          });
+        });
+        if (activePolaroid && activePolaroid.userData && !activePolaroid.userData.customCaption) {
+          var polInput = document.getElementById('modal-polaroid-caption');
+          if (polInput) polInput.value = I18N.tr(activePolaroid.userData.caption || '');
+        }
+        if (uiOverlay === 'postcard') {
+          var meta = POSTCARD_META[postcardState.mode] || POSTCARD_META.window;
+          postcardState.filename = I18N.isEn() ? meta.fileEn : meta.file;
+          var noteInput = document.getElementById('postcard-note');
+          if (noteInput) noteInput.placeholder = I18N.tr(meta.note);
+          refreshPostcardPreview();
+        }
+        applyWishText(wishInputEl ? wishInputEl.value : '');
+      });
       if(REDUCE_MOTION){
         room.uLights.value.set(1,1);
         document.body.classList.remove('opening');
@@ -6581,6 +6811,40 @@
     }
   })();
   </script>
-<div style="position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:11px;color:rgba(255,255,255,.45);z-index:9999;pointer-events:none"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;pointer-events:auto">浙ICP备2026115065号-1</a></div>
+  <footer id="icp-footer" class="icp-footer hud" aria-label="网站备案信息">
+    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026115065号-1</a>
+  </footer>
+  <script>
+  /* Network-origin check for ICP filing footer:
+     Overseas traffic routes to GitHub Pages (server: GitHub.com / x-github-request-id);
+     domestic traffic routes to Aliyun ECS Nginx. Never gated on browser language. */
+  (function () {
+    'use strict';
+    var footer = document.getElementById('icp-footer');
+    function applyRegion(isOverseas) {
+      if (isOverseas) {
+        document.documentElement.dataset.region = 'overseas';
+        document.body.classList.remove('show-icp');
+        if (footer && footer.parentNode) footer.parentNode.removeChild(footer);
+      } else {
+        document.documentElement.dataset.region = 'cn';
+        document.body.classList.add('show-icp');
+      }
+    }
+    var forced = null;
+    try { forced = new URLSearchParams(location.search).get('icp'); } catch (e) {}
+    if (forced === '0' || forced === 'false') { applyRegion(true); return; }
+    if (forced === '1' || forced === 'true') { applyRegion(false); return; }
+    if (/\.github\.io$/i.test(location.hostname)) { applyRegion(true); return; }
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') { applyRegion(false); return; }
+    fetch(location.pathname || '/', { method: 'HEAD', cache: 'no-store' }).then(function (res) {
+      var server = (res.headers.get('server') || '').toLowerCase();
+      var isGh = server.indexOf('github') >= 0 || res.headers.has('x-github-request-id');
+      applyRegion(isGh);
+    }).catch(function () {
+      applyRegion(false);
+    });
+  })();
+  </script>
 </body>
 </html>
